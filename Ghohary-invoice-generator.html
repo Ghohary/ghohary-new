@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GHOHARY · Invoice Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Didot&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #1A1A1A;
+      --charcoal: #2D2D2D;
+      --dark-gray: #4A4A4A;
+      --medium-gray: #8A8A8A;
+      --light-gray: #C4C4C4;
+      --pale-gray: #E8E8E8;
+      --off-white: #FAF9F7;
+      --cream: #F5F3EF;
+      --gold: #9D8B6E;
+      --dark-gold: #7A6B52;
+      --warm-gold: #B5A48A;
+      --font-display: 'Cormorant Garamond', 'Didot', Georgia, serif;
+      --font-body: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--off-white);
+      color: var(--charcoal);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HEADER
+    ═══════════════════════════════════════════════════════════ */
+    header {
+      text-align: center;
+      padding: 3rem 2rem 2rem;
+      background: linear-gradient(180deg, var(--cream) 0%, var(--off-white) 100%);
+      border-bottom: 1px solid var(--pale-gray);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 300;
+      letter-spacing: 0.5em;
+      color: var(--black);
+      margin-bottom: 0.25rem;
+    }
+
+    .brand-tagline {
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-line {
+      width: 120px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 1.5rem;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: 0.3em;
+      color: var(--dark-gray);
+      font-weight: 400;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MAIN LAYOUT
+    ═══════════════════════════════════════════════════════════ */
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       FORM SECTION
+    ═══════════════════════════════════════════════════════════ */
+    .form-section {
+      padding: 3rem;
+      background: var(--off-white);
+      border-right: 1px solid var(--pale-gray);
+      overflow-y: auto;
+      max-height: calc(100vh - 160px);
+    }
+
+    @media (max-width: 1100px) {
+      .form-section {
+        border-right: none;
+        border-bottom: 1px solid var(--pale-gray);
+        max-height: none;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 2.5rem;
+    }
+
+    .form-group-title {
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--pale-gray);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: var(--medium-gray);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--charcoal);
+      background: var(--cream);
+      border: 1px solid var(--pale-gray);
+      border-radius: 0;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: white;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--light-gray);
+      font-style: italic;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ITEMS TABLE
+    ═══════════════════════════════════════════════════════════ */
+    .items-header {
+      display: grid;
+      grid-template-columns: 2fr 0.5fr 1fr 1fr 40px;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--pale-gray);
+      margin-bottom: 0.5rem;
+    }
+
+    .items-header span {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 0.5fr 1fr 1fr 40px;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      align-items: start;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-row input {
+      padding: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .item-row textarea {
+      padding: 0.75rem;
+      font-size: 0.85rem;
+      min-height: 60px;
+    }
+
+    .remove-item {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--pale-gray);
+      background: transparent;
+      color: var(--light-gray);
+      cursor: pointer;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      margin-top: 0.75rem;
+    }
+
+    .remove-item:hover {
+      border-color: #c44;
+      color: #c44;
+      background: #fee;
+    }
+
+    .add-item-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      background: transparent;
+      border: 1px solid var(--gold);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .add-item-btn:hover {
+      background: var(--gold);
+      color: white;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       GENERATE BUTTON
+    ═══════════════════════════════════════════════════════════ */
+    .generate-btn {
+      width: 100%;
+      padding: 1.25rem 2rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: white;
+      background: var(--charcoal);
+      border: none;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      margin-top: 2rem;
+    }
+
+    .generate-btn:hover {
+      background: var(--black);
+      letter-spacing: 0.4em;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PREVIEW SECTION
+    ═══════════════════════════════════════════════════════════ */
+    .preview-section {
+      background: var(--medium-gray);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow: auto;
+      max-height: calc(100vh - 160px);
+    }
+
+    @media (max-width: 1100px) {
+      .preview-section {
+        max-height: none;
+        min-height: 900px;
+      }
+    }
+
+    .preview-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      color: var(--light-gray);
+      text-transform: uppercase;
+    }
+
+    .preview-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 794px;
+      margin-bottom: 1rem;
+    }
+
+    .zoom-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .zoom-btn {
+      padding: 0.4rem 0.75rem;
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      color: var(--light-gray);
+      background: transparent;
+      border: 1px solid var(--dark-gray);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .zoom-btn:hover, .zoom-btn.active {
+      background: var(--dark-gray);
+      color: white;
+    }
+
+    .preview-container {
+      transform-origin: top center;
+      transform: scale(0.8);
+      transition: transform 0.3s ease;
+    }
+
+    .invoice-preview {
+      /* A4 size: 210mm x 297mm = 794px x 1123px at 96dpi */
+      width: 794px;
+      min-height: 1123px;
+      background: white;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+      padding: 60px 70px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Diamond ornament corners */
+    .diamond-ornament {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+    }
+
+    .diamond-ornament-tl {
+      top: 15px;
+      left: 15px;
+    }
+
+    .diamond-ornament-tr {
+      top: 15px;
+      right: 15px;
+      transform: scaleX(-1);
+    }
+
+    .diamond-ornament-bl {
+      bottom: 15px;
+      left: 15px;
+      transform: scaleY(-1);
+    }
+
+    .diamond-ornament-br {
+      bottom: 15px;
+      right: 15px;
+      transform: scale(-1, -1);
+    }
+
+    /* Ensure content stays above the pattern */
+    .inv-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       INVOICE STYLES - A4 SIZE (794px x 1123px)
+    ═══════════════════════════════════════════════════════════ */
+    .inv-header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .inv-diamond-icon {
+      margin-bottom: 12px;
+    }
+
+    .inv-diamond-icon svg {
+      opacity: 0.9;
+    }
+
+    .inv-brand {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 300;
+      letter-spacing: 0.4em;
+      color: var(--black);
+      margin-bottom: 6px;
+    }
+
+    .inv-tagline {
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .inv-line {
+      width: 100px;
+      height: 1px;
+      background: var(--gold);
+      margin: 20px auto;
+    }
+
+    .inv-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: 0.4em;
+      color: var(--dark-gray);
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .inv-details-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 35px;
+    }
+
+    .inv-client, .inv-info {
+      flex: 1;
+    }
+
+    .inv-info {
+      text-align: right;
+    }
+
+    .inv-section-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .inv-client-title {
+      font-size: 15px;
+      color: var(--medium-gray);
+      font-style: italic;
+      margin-bottom: 4px;
+    }
+
+    .inv-client-name {
+      font-size: 18px;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+
+    .inv-client-address {
+      font-size: 15px;
+      color: var(--dark-gray);
+      line-height: 1.6;
+    }
+
+    .inv-info-line {
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+
+    .inv-info-label {
+      color: var(--medium-gray);
+    }
+
+    .inv-info-value {
+      color: var(--charcoal);
+    }
+
+    /* Items Table */
+    .inv-table-header {
+      display: grid;
+      grid-template-columns: 3fr 0.6fr 1fr 1fr;
+      gap: 15px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--pale-gray);
+      margin-bottom: 8px;
+    }
+
+    .inv-table-header span {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .inv-table-header span:nth-child(2),
+    .inv-table-header span:nth-child(3),
+    .inv-table-header span:nth-child(4) {
+      text-align: right;
+    }
+
+    .inv-item {
+      display: grid;
+      grid-template-columns: 3fr 0.6fr 1fr 1fr;
+      gap: 15px;
+      padding: 18px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .inv-item-name {
+      font-size: 17px;
+      color: var(--charcoal);
+      margin-bottom: 5px;
+    }
+
+    .inv-item-desc {
+      font-size: 14px;
+      color: var(--medium-gray);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .inv-item-qty, .inv-item-unit, .inv-item-amount {
+      font-size: 16px;
+      color: var(--charcoal);
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    /* Totals */
+    .inv-totals {
+      margin-top: 30px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .inv-totals-box {
+      width: 260px;
+    }
+
+    .inv-totals-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 15px;
+    }
+
+    .inv-totals-label {
+      color: var(--medium-gray);
+    }
+
+    .inv-totals-value {
+      color: var(--charcoal);
+    }
+
+    .inv-totals-divider {
+      height: 1px;
+      background: var(--gold);
+      margin: 8px 0;
+    }
+
+    .inv-total-final {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 12px;
+    }
+
+    .inv-total-label {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .inv-total-amount {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--black);
+    }
+
+    .inv-total-currency {
+      font-size: 14px;
+      color: var(--medium-gray);
+      margin-right: 6px;
+    }
+
+    /* Compliments */
+    .inv-compliments-section {
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    .inv-compliments {
+      font-size: 15px;
+      color: var(--gold);
+      font-style: italic;
+      margin-top: 20px;
+    }
+
+    /* Footer */
+    .inv-footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--pale-gray);
+    }
+
+    .inv-footer-diamond {
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    .inv-footer-brand {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      color: var(--dark-gray);
+      margin-bottom: 8px;
+    }
+
+    .inv-footer-address, .inv-footer-contact {
+      font-size: 13px;
+      color: var(--medium-gray);
+      margin-bottom: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PRINT / DOWNLOAD BUTTONS
+    ═══════════════════════════════════════════════════════════ */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 0.875rem 1.5rem;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: 1px solid var(--light-gray);
+      background: white;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--charcoal);
+      color: white;
+      border-color: var(--charcoal);
+    }
+
+    .action-btn.primary {
+      background: var(--gold);
+      color: white;
+      border-color: var(--gold);
+    }
+
+    .action-btn.primary:hover {
+      background: var(--dark-gold);
+      border-color: var(--dark-gold);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PRINT STYLES
+    ═══════════════════════════════════════════════════════════ */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .invoice-preview, .invoice-preview * {
+        visibility: visible;
+      }
+      .invoice-preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        min-height: 297mm;
+        max-width: none;
+        box-shadow: none;
+        padding: 15mm 20mm;
+        margin: 0;
+      }
+      .preview-container {
+        transform: none !important;
+      }
+      header, .form-section, .preview-label, .preview-controls, .action-buttons, .zoom-controls {
+        display: none !important;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════════════ */
+    @media (max-width: 700px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .items-header, .item-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+      .items-header {
+        display: none;
+      }
+      .item-row {
+        background: var(--cream);
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+      .item-row input::placeholder {
+        font-size: 0.8rem;
+      }
+      .remove-item {
+        margin-top: 0.5rem;
+        width: 100%;
+      }
+      .form-section {
+        padding: 1.5rem;
+      }
+      .preview-section {
+        padding: 1rem;
+      }
+      .invoice-preview {
+        padding: 25px 20px;
+        font-size: 14px;
+      }
+      .inv-brand {
+        font-size: 22px;
+      }
+      .inv-details-row {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .inv-info {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 class="brand-name">GHOHARY</h1>
+  <p class="brand-tagline">Haute Couture</p>
+  <div class="header-line"></div>
+  <p class="page-title">Invoice Generator</p>
+</header>
+
+<main>
+  <!-- ═══════════════════════════════════════════════════════════
+       FORM SECTION
+  ═══════════════════════════════════════════════════════════ -->
+  <section class="form-section">
+    
+    <!-- Invoice Details -->
+    <div class="form-group">
+      <h3 class="form-group-title">Invoice Details</h3>
+      <div class="form-row">
+        <div>
+          <label>Invoice Number</label>
+          <input type="text" id="invoiceNumber" value="GHO — 2025 — 0091" oninput="updatePreview()">
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="invoiceDate" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Due Date</label>
+          <input type="date" id="dueDate" oninput="updatePreview()">
+        </div>
+        <div>
+          <label>VAT Rate (%)</label>
+          <input type="number" id="vatRate" value="5" min="0" max="100" oninput="updatePreview()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Details -->
+    <div class="form-group">
+      <h3 class="form-group-title">Client Information</h3>
+      <div class="form-row">
+        <div>
+          <label>Title</label>
+          <input type="text" id="clientTitle" placeholder="Her Excellency" oninput="updatePreview()">
+        </div>
+        <div>
+          <label>Full Name</label>
+          <input type="text" id="clientName" placeholder="Sheikha Fatima Al Maktoum" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div>
+          <label>Address</label>
+          <textarea id="clientAddress" placeholder="Emirates Hills, Dubai&#10;United Arab Emirates" oninput="updatePreview()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="form-group">
+      <h3 class="form-group-title">Items</h3>
+      <div class="items-header">
+        <span>Description</span>
+        <span>Qty</span>
+        <span>Unit Price</span>
+        <span>Amount</span>
+        <span></span>
+      </div>
+      <div id="itemsContainer">
+        <!-- Items will be added here -->
+      </div>
+      <button type="button" class="add-item-btn" onclick="addItem()">
+        <span>+</span> Add Item
+      </button>
+    </div>
+
+    <button class="generate-btn" onclick="window.print()">Print Invoice</button>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PREVIEW SECTION
+  ═══════════════════════════════════════════════════════════ -->
+  <section class="preview-section">
+    <div class="preview-controls">
+      <p class="preview-label">Live Preview · A4</p>
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="setZoom(0.5)">50%</button>
+        <button class="zoom-btn" onclick="setZoom(0.65)">65%</button>
+        <button class="zoom-btn active" onclick="setZoom(0.8)">80%</button>
+        <button class="zoom-btn" onclick="setZoom(1)">100%</button>
+      </div>
+    </div>
+    
+    <div class="preview-container" id="previewContainer">
+      <div class="invoice-preview" id="invoicePreview">
+        <!-- Invoice content rendered by JS -->
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn" onclick="window.print()">Print</button>
+      <button class="action-btn primary" onclick="downloadPDF()">Download PDF</button>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+  // Initialize
+  let items = [
+    { name: 'Bespoke Bridal Gown', description: 'Hand-embroidered French Alençon lace with 3,200 Swarovski crystals. Duchess satin, 8m cathedral train.', qty: 1, price: 78000 },
+    { name: 'Cathedral Veil', description: 'Italian silk tulle with hand-cut Chantilly lace border, matching crystal accents.', qty: 1, price: 14500 },
+    { name: 'Private Atelier Sessions', description: 'Six exclusive fittings with our master couturier.', qty: 6, price: 450 }
+  ];
+
+  // Zoom control
+  function setZoom(scale) {
+    const container = document.getElementById('previewContainer');
+    container.style.transform = `scale(${scale})`;
+    
+    // Update active button
+    document.querySelectorAll('.zoom-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // Set default dates
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date();
+    const due = new Date(today);
+    due.setDate(due.getDate() + 14);
+    
+    document.getElementById('invoiceDate').value = today.toISOString().split('T')[0];
+    document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+    
+    renderItems();
+    updatePreview();
+  });
+
+  // Format number with commas
+  function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  // Format date
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+  }
+
+  // Add new item
+  function addItem() {
+    items.push({ name: '', description: '', qty: 1, price: 0 });
+    renderItems();
+    updatePreview();
+  }
+
+  // Remove item
+  function removeItem(index) {
+    items.splice(index, 1);
+    renderItems();
+    updatePreview();
+  }
+
+  // Update item
+  function updateItem(index, field, value) {
+    if (field === 'qty' || field === 'price') {
+      items[index][field] = parseFloat(value) || 0;
+    } else {
+      items[index][field] = value;
+    }
+    updatePreview();
+  }
+
+  // Render items form
+  function renderItems() {
+    const container = document.getElementById('itemsContainer');
+    container.innerHTML = items.map((item, i) => `
+      <div class="item-row">
+        <div>
+          <input type="text" placeholder="Item name" value="${item.name}" oninput="updateItem(${i}, 'name', this.value)">
+          <textarea placeholder="Description (optional)" oninput="updateItem(${i}, 'description', this.value)">${item.description}</textarea>
+        </div>
+        <input type="number" placeholder="Qty" value="${item.qty}" min="1" oninput="updateItem(${i}, 'qty', this.value)">
+        <input type="number" placeholder="Price" value="${item.price}" min="0" oninput="updateItem(${i}, 'price', this.value)">
+        <input type="text" value="${formatNumber(item.qty * item.price)}" readonly style="background: var(--pale-gray); color: var(--dark-gray);">
+        <button type="button" class="remove-item" onclick="removeItem(${i})">×</button>
+      </div>
+    `).join('');
+  }
+
+  // Update preview
+  function updatePreview() {
+    const invoiceNumber = document.getElementById('invoiceNumber').value;
+    const invoiceDate = document.getElementById('invoiceDate').value;
+    const dueDate = document.getElementById('dueDate').value;
+    const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+    const clientTitle = document.getElementById('clientTitle').value;
+    const clientName = document.getElementById('clientName').value;
+    const clientAddress = document.getElementById('clientAddress').value;
+    const subtotal = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+    const vat = subtotal * (vatRate / 100);
+    const total = subtotal + vat;
+
+    const preview = document.getElementById('invoicePreview');
+    
+    // Luxury rhinestones, crystals & diamonds with fine golden threads
+    const ornamentSVG = `
+      <svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Rhinestone gradient -->
+          <radialGradient id="rhinestone" cx="30%" cy="30%" r="70%">
+            <stop offset="0%" style="stop-color:#FFFFFF"/>
+            <stop offset="25%" style="stop-color:#F8F8F8"/>
+            <stop offset="55%" style="stop-color:#E5E5E5"/>
+            <stop offset="100%" style="stop-color:#B8B8B8"/>
+          </radialGradient>
+          
+          <!-- Crystal gradient - more blue/ice tint -->
+          <linearGradient id="crystal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FFFFFF"/>
+            <stop offset="30%" style="stop-color:#F0F5F8"/>
+            <stop offset="60%" style="stop-color:#E0E8ED"/>
+            <stop offset="100%" style="stop-color:#C5D0D8"/>
+          </linearGradient>
+          
+          <!-- Diamond gradient - brilliant white -->
+          <linearGradient id="diamond" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FFFFFF"/>
+            <stop offset="20%" style="stop-color:#FAFAFA"/>
+            <stop offset="50%" style="stop-color:#F0F0F0"/>
+            <stop offset="80%" style="stop-color:#E0E0E0"/>
+            <stop offset="100%" style="stop-color:#D0D0D0"/>
+          </linearGradient>
+          
+          <!-- Sparkle center -->
+          <radialGradient id="sparkle" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" style="stop-color:#FFFFFF"/>
+            <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0"/>
+          </radialGradient>
+          
+          <!-- Gold thread -->
+          <linearGradient id="goldThread" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#C9A227;stop-opacity:0.2"/>
+            <stop offset="50%" style="stop-color:#E8C252;stop-opacity:0.5"/>
+            <stop offset="100%" style="stop-color:#C9A227;stop-opacity:0.2"/>
+          </linearGradient>
+        </defs>
+        
+        <!-- ═══════════════════════════════════════════════════════════
+             FINE GOLDEN THREADS
+        ═══════════════════════════════════════════════════════════ -->
+        <path d="M0 25 Q50 30 75 60 Q95 90 90 125 Q85 160 110 190 Q140 220 200 235" 
+              stroke="url(#goldThread)" stroke-width="1" fill="none"/>
+        <path d="M0 28 Q52 34 78 64 Q98 94 93 129 Q88 164 113 194 Q143 224 203 238" 
+              stroke="#C9A227" stroke-width="0.4" fill="none" opacity="0.5"/>
+              
+        <path d="M20 0 Q30 50 55 85 Q75 115 70 150 Q65 185 95 215 Q120 240 160 240" 
+              stroke="url(#goldThread)" stroke-width="1" fill="none"/>
+        <path d="M23 0 Q33 52 58 88 Q78 118 73 153 Q68 188 98 218 Q123 243 163 243" 
+              stroke="#C9A227" stroke-width="0.4" fill="none" opacity="0.5"/>
+        
+        <path d="M0 60 Q40 70 65 95 Q85 115 95 145 Q105 175 135 200" 
+              stroke="#D4AF37" stroke-width="0.6" fill="none" opacity="0.4"/>
+        <path d="M50 0 Q58 45 75 75 Q92 105 105 140 Q118 175 150 205" 
+              stroke="#D4AF37" stroke-width="0.6" fill="none" opacity="0.4"/>
+        
+        <!-- Whisper threads -->
+        <path d="M0 45 Q35 52 55 78 Q72 100 80 130" stroke="#C9A227" stroke-width="0.3" fill="none" opacity="0.35"/>
+        <path d="M35 0 Q42 38 58 62 Q75 88 88 118" stroke="#C9A227" stroke-width="0.3" fill="none" opacity="0.35"/>
+        <path d="M100 155 Q120 175 145 195 Q175 218 210 232" stroke="#C9A227" stroke-width="0.3" fill="none" opacity="0.35"/>
+        
+        <!-- ═══════════════════════════════════════════════════════════
+             DIAMONDS - Brilliant Cut
+        ═══════════════════════════════════════════════════════════ -->
+        
+        <!-- Large Brilliant Diamond -->
+        <g transform="translate(55, 95)">
+          <path d="M18 0 L32 12 L18 38 L4 12 Z" fill="url(#diamond)" stroke="#A0A0A0" stroke-width="0.6"/>
+          <path d="M4 12 L32 12" stroke="#C0C0C0" stroke-width="0.4"/>
+          <path d="M18 0 L12 12 L18 38 L24 12 Z" fill="white" fill-opacity="0.35"/>
+          <path d="M18 0 L4 12 M18 0 L32 12 M12 12 L18 38 M24 12 L18 38" stroke="#D0D0D0" stroke-width="0.35"/>
+          <circle cx="12" cy="8" r="3" fill="url(#sparkle)"/>
+          <circle cx="11" cy="7" r="1.5" fill="white"/>
+        </g>
+        
+        <!-- Medium Brilliant Diamond -->
+        <g transform="translate(105, 160)">
+          <path d="M14 0 L25 10 L14 30 L3 10 Z" fill="url(#diamond)" stroke="#A8A8A8" stroke-width="0.5"/>
+          <path d="M3 10 L25 10" stroke="#C8C8C8" stroke-width="0.35"/>
+          <path d="M14 0 L9 10 L14 30 L19 10 Z" fill="white" fill-opacity="0.3"/>
+          <path d="M14 0 L3 10 M14 0 L25 10 M9 10 L14 30 M19 10 L14 30" stroke="#D8D8D8" stroke-width="0.3"/>
+          <circle cx="9" cy="6" r="2.5" fill="url(#sparkle)"/>
+          <circle cx="8" cy="5" r="1.2" fill="white"/>
+        </g>
+        
+        <!-- Small Diamond -->
+        <g transform="translate(160, 205)">
+          <path d="M10 0 L18 7 L10 22 L2 7 Z" fill="url(#diamond)" stroke="#B0B0B0" stroke-width="0.4"/>
+          <path d="M2 7 L18 7" stroke="#D0D0D0" stroke-width="0.3"/>
+          <path d="M10 0 L6 7 L10 22 L14 7 Z" fill="white" fill-opacity="0.3"/>
+          <circle cx="6" cy="5" r="2" fill="url(#sparkle)"/>
+          <circle cx="5.5" cy="4.5" r="1" fill="white"/>
+        </g>
+        
+        <!-- ═══════════════════════════════════════════════════════════
+             CRYSTALS - Teardrop & Marquise shapes
+        ═══════════════════════════════════════════════════════════ -->
+        
+        <!-- Large Teardrop Crystal -->
+        <g transform="translate(25, 45)">
+          <path d="M12 0 C20 8 22 20 18 32 C14 42 10 42 6 32 C2 20 4 8 12 0 Z" 
+                fill="url(#crystal)" stroke="#A8B8C0" stroke-width="0.5"/>
+          <path d="M12 0 L12 40 M5 20 L19 20" stroke="#C0D0D8" stroke-width="0.3" opacity="0.6"/>
+          <path d="M8 5 C12 3 14 8 10 14 Z" fill="white" fill-opacity="0.5"/>
+          <circle cx="9" cy="8" r="2" fill="white" opacity="0.9"/>
+        </g>
+        
+        <!-- Medium Teardrop Crystal -->
+        <g transform="translate(75, 140)">
+          <path d="M9 0 C15 6 17 15 14 24 C11 32 7 32 4 24 C1 15 3 6 9 0 Z" 
+                fill="url(#crystal)" stroke="#A8B8C0" stroke-width="0.45"/>
+          <path d="M9 0 L9 30 M3 15 L15 15" stroke="#C0D0D8" stroke-width="0.25" opacity="0.6"/>
+          <path d="M6 4 C9 2 11 6 8 10 Z" fill="white" fill-opacity="0.5"/>
+          <circle cx="7" cy="6" r="1.5" fill="white" opacity="0.9"/>
+        </g>
+        
+        <!-- Marquise Crystal -->
+        <g transform="translate(130, 185) rotate(25)">
+          <ellipse cx="8" cy="18" rx="7" ry="17" fill="url(#crystal)" stroke="#A8B8C0" stroke-width="0.45"/>
+          <path d="M8 1 L8 35 M1 18 L15 18" stroke="#C0D0D8" stroke-width="0.25" opacity="0.5"/>
+          <ellipse cx="5" cy="10" rx="2.5" ry="5" fill="white" fill-opacity="0.35"/>
+          <circle cx="5" cy="8" r="1.5" fill="white" opacity="0.85"/>
+        </g>
+        
+        <!-- Small Navette Crystal -->
+        <g transform="translate(175, 218) rotate(40)">
+          <ellipse cx="5" cy="12" rx="4.5" ry="11" fill="url(#crystal)" stroke="#B0C0C8" stroke-width="0.35"/>
+          <path d="M5 1 L5 23" stroke="#C8D8E0" stroke-width="0.2" opacity="0.5"/>
+          <circle cx="3.5" cy="7" r="1.2" fill="white" opacity="0.8"/>
+        </g>
+        
+        <!-- ═══════════════════════════════════════════════════════════
+             RHINESTONES - Round Brilliant Cut
+        ═══════════════════════════════════════════════════════════ -->
+        
+        <!-- Large Rhinestone -->
+        <g transform="translate(8, 18)">
+          <circle cx="12" cy="12" r="11" fill="url(#rhinestone)" stroke="#B0B0B0" stroke-width="0.5"/>
+          <circle cx="12" cy="12" r="7" fill="none" stroke="#D0D0D0" stroke-width="0.35"/>
+          <circle cx="12" cy="12" r="3.5" fill="none" stroke="#E0E0E0" stroke-width="0.25"/>
+          <path d="M12 1 L12 23 M1 12 L23 12 M4 4 L20 20 M20 4 L4 20" stroke="#D8D8D8" stroke-width="0.25" opacity="0.5"/>
+          <circle cx="8" cy="8" r="3" fill="url(#sparkle)"/>
+          <circle cx="7" cy="7" r="1.5" fill="white"/>
+        </g>
+        
+        <!-- Medium Rhinestones -->
+        <g transform="translate(45, 75)">
+          <circle cx="9" cy="9" r="8" fill="url(#rhinestone)" stroke="#B8B8B8" stroke-width="0.4"/>
+          <circle cx="9" cy="9" r="5" fill="none" stroke="#D8D8D8" stroke-width="0.3"/>
+          <path d="M9 1 L9 17 M1 9 L17 9" stroke="#E0E0E0" stroke-width="0.2" opacity="0.5"/>
+          <circle cx="6" cy="6" r="2" fill="url(#sparkle)"/>
+          <circle cx="5.5" cy="5.5" r="1" fill="white"/>
+        </g>
+        
+        <g transform="translate(88, 130)">
+          <circle cx="9" cy="9" r="8" fill="url(#rhinestone)" stroke="#B8B8B8" stroke-width="0.4"/>
+          <circle cx="9" cy="9" r="5" fill="none" stroke="#D8D8D8" stroke-width="0.3"/>
+          <path d="M9 1 L9 17 M1 9 L17 9" stroke="#E0E0E0" stroke-width="0.2" opacity="0.5"/>
+          <circle cx="6" cy="6" r="2" fill="url(#sparkle)"/>
+          <circle cx="5.5" cy="5.5" r="1" fill="white"/>
+        </g>
+        
+        <g transform="translate(145, 190)">
+          <circle cx="8" cy="8" r="7" fill="url(#rhinestone)" stroke="#B8B8B8" stroke-width="0.4"/>
+          <circle cx="8" cy="8" r="4.5" fill="none" stroke="#D8D8D8" stroke-width="0.3"/>
+          <circle cx="5.5" cy="5.5" r="1.8" fill="url(#sparkle)"/>
+          <circle cx="5" cy="5" r="0.9" fill="white"/>
+        </g>
+        
+        <!-- Small Rhinestones -->
+        <g transform="translate(32, 58)">
+          <circle cx="6" cy="6" r="5.5" fill="url(#rhinestone)" stroke="#C0C0C0" stroke-width="0.35"/>
+          <circle cx="6" cy="6" r="3.5" fill="none" stroke="#E0E0E0" stroke-width="0.25"/>
+          <circle cx="4" cy="4" r="1.5" fill="url(#sparkle)"/>
+          <circle cx="3.5" cy="3.5" r="0.7" fill="white"/>
+        </g>
+        
+        <g transform="translate(65, 108)">
+          <circle cx="6" cy="6" r="5.5" fill="url(#rhinestone)" stroke="#C0C0C0" stroke-width="0.35"/>
+          <circle cx="6" cy="6" r="3.5" fill="none" stroke="#E0E0E0" stroke-width="0.25"/>
+          <circle cx="4" cy="4" r="1.5" fill="url(#sparkle)"/>
+          <circle cx="3.5" cy="3.5" r="0.7" fill="white"/>
+        </g>
+        
+        <g transform="translate(115, 168)">
+          <circle cx="6" cy="6" r="5.5" fill="url(#rhinestone)" stroke="#C0C0C0" stroke-width="0.35"/>
+          <circle cx="6" cy="6" r="3.5" fill="none" stroke="#E0E0E0" stroke-width="0.25"/>
+          <circle cx="4" cy="4" r="1.5" fill="url(#sparkle)"/>
+          <circle cx="3.5" cy="3.5" r="0.7" fill="white"/>
+        </g>
+        
+        <!-- Tiny Pavé Stones -->
+        <g transform="translate(22, 40)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <g transform="translate(55, 90)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <g transform="translate(78, 122)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <g transform="translate(100, 150)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <g transform="translate(135, 182)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <g transform="translate(168, 212)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <g transform="translate(188, 225)">
+          <circle cx="4" cy="4" r="3.5" fill="url(#rhinestone)" stroke="#C8C8C8" stroke-width="0.25"/>
+          <circle cx="2.8" cy="2.8" r="1" fill="white" opacity="0.9"/>
+        </g>
+        
+        <!-- Extra tiny accent stones -->
+        <circle cx="15" cy="35" r="2" fill="url(#rhinestone)" stroke="#D0D0D0" stroke-width="0.2"/>
+        <circle cx="14" cy="34" r="0.6" fill="white"/>
+        
+        <circle cx="42" cy="70" r="2" fill="url(#rhinestone)" stroke="#D0D0D0" stroke-width="0.2"/>
+        <circle cx="41" cy="69" r="0.6" fill="white"/>
+        
+        <circle cx="95" cy="148" r="2" fill="url(#rhinestone)" stroke="#D0D0D0" stroke-width="0.2"/>
+        <circle cx="94" cy="147" r="0.6" fill="white"/>
+        
+        <circle cx="155" cy="200" r="2" fill="url(#rhinestone)" stroke="#D0D0D0" stroke-width="0.2"/>
+        <circle cx="154" cy="199" r="0.6" fill="white"/>
+        
+        <!-- Sparkle points on threads -->
+        <circle cx="12" cy="28" r="1.2" fill="white" opacity="0.8"/>
+        <circle cx="48" cy="62" r="1" fill="white" opacity="0.7"/>
+        <circle cx="72" cy="98" r="1" fill="white" opacity="0.7"/>
+        <circle cx="108" cy="155" r="1" fill="white" opacity="0.7"/>
+        <circle cx="148" cy="195" r="1" fill="white" opacity="0.7"/>
+        <circle cx="185" cy="222" r="1" fill="white" opacity="0.7"/>
+      </svg>
+    `;
+
+    preview.innerHTML = `
+      <div class="diamond-ornament diamond-ornament-tl">${ornamentSVG}</div>
+      <div class="diamond-ornament diamond-ornament-tr">${ornamentSVG}</div>
+      <div class="diamond-ornament diamond-ornament-bl">${ornamentSVG}</div>
+      <div class="diamond-ornament diamond-ornament-br">${ornamentSVG}</div>
+      
+      <div class="inv-content">
+      <div class="inv-header">
+        <div class="inv-diamond-icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logoDiamond" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#FFFFFF"/>
+                <stop offset="30%" style="stop-color:#F5F5F5"/>
+                <stop offset="60%" style="stop-color:#E8E8E8"/>
+                <stop offset="100%" style="stop-color:#D0D0D0"/>
+              </linearGradient>
+            </defs>
+            <!-- Brilliant cut diamond -->
+            <path d="M18 2 L7 12 L18 34 L29 12 Z" fill="url(#logoDiamond)" stroke="#B5A48A" stroke-width="0.8"/>
+            <path d="M7 12 L29 12" stroke="#C8C8C8" stroke-width="0.5"/>
+            <path d="M18 2 L13 12 L18 34 L23 12 Z" fill="white" fill-opacity="0.4"/>
+            <path d="M18 2 L7 12 M18 2 L29 12 M13 12 L18 34 M23 12 L18 34" stroke="#D8D8D8" stroke-width="0.4"/>
+            <!-- Sparkle -->
+            <circle cx="13" cy="9" r="2.5" fill="white"/>
+          </svg>
+        </div>
+        <div class="inv-brand">G H O H A R Y</div>
+        <div class="inv-tagline">H A U T E &nbsp; C O U T U R E</div>
+        <div class="inv-line"></div>
+      </div>
+
+      <div class="inv-title">I N V O I C E</div>
+
+      <div class="inv-details-row">
+        <div class="inv-client">
+          <div class="inv-section-label">C L I E N T</div>
+          ${clientTitle ? `<div class="inv-client-title">${clientTitle}</div>` : ''}
+          <div class="inv-client-name">${clientName || 'Client Name'}</div>
+          <div class="inv-client-address">${(clientAddress || 'Address').replace(/\n/g, '<br>')}</div>
+        </div>
+        <div class="inv-info">
+          <div class="inv-section-label">D E T A I L S</div>
+          <div class="inv-info-line">
+            <span class="inv-info-label">No. </span>
+            <span class="inv-info-value">${invoiceNumber}</span>
+          </div>
+          <div class="inv-info-line">
+            <span class="inv-info-label">Date </span>
+            <span class="inv-info-value">${formatDate(invoiceDate)}</span>
+          </div>
+          <div class="inv-info-line">
+            <span class="inv-info-label">Due </span>
+            <span class="inv-info-value">${formatDate(dueDate)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-table-header">
+        <span>D E S C R I P T I O N</span>
+        <span>Q T Y</span>
+        <span>U N I T</span>
+        <span>A M O U N T</span>
+      </div>
+
+      ${items.map(item => `
+        <div class="inv-item">
+          <div>
+            <div class="inv-item-name">${item.name || 'Item'}</div>
+            ${item.description ? `<div class="inv-item-desc">${item.description}</div>` : ''}
+          </div>
+          <div class="inv-item-qty">${item.qty}</div>
+          <div class="inv-item-unit">${formatNumber(item.price)}</div>
+          <div class="inv-item-amount">${formatNumber(item.qty * item.price)}</div>
+        </div>
+      `).join('')}
+
+      <div class="inv-totals">
+        <div class="inv-totals-box">
+          <div style="height: 1px; background: var(--pale-gray); margin-bottom: 10px;"></div>
+          <div class="inv-totals-line">
+            <span class="inv-totals-label">Subtotal</span>
+            <span class="inv-totals-value">${formatNumber(subtotal)}</span>
+          </div>
+          <div class="inv-totals-line">
+            <span class="inv-totals-label">VAT ${vatRate}%</span>
+            <span class="inv-totals-value">${formatNumber(vat)}</span>
+          </div>
+          <div class="inv-totals-divider"></div>
+          <div class="inv-total-final">
+            <span class="inv-total-label">T O T A L</span>
+            <span class="inv-total-amount">
+              <span class="inv-total-currency">AED</span>${formatNumber(total)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-compliments-section">
+        <div class="inv-line" style="margin: 30px auto 15px;"></div>
+        <div class="inv-compliments">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align: middle; margin-right: 8px; opacity: 0.7;">
+            <path d="M12 2L4 9L12 22L20 9L12 2Z" stroke="#B5A48A" stroke-width="1.5" fill="#B5A48A" fill-opacity="0.15"/>
+          </svg>
+          With our compliments
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align: middle; margin-left: 8px; opacity: 0.7;">
+            <path d="M12 2L4 9L12 22L20 9L12 2Z" stroke="#B5A48A" stroke-width="1.5" fill="#B5A48A" fill-opacity="0.15"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="inv-footer">
+        <div class="inv-footer-diamond">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 9L12 22L20 9L12 2Z" stroke="#C4C4C4" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+        <div class="inv-footer-brand">G H O H A R Y &nbsp; A T E L I E R</div>
+        <div class="inv-footer-address">Dubai Design District · Building 7, Suite 401</div>
+        <div class="inv-footer-contact">+971 4 XXX XXXX · atelier@ghohary.com · ghohary.com</div>
+      </div>
+      </div>
+    `;
+  }
+
+  // Download as PDF
+  function downloadPDF() {
+    const element = document.getElementById('invoicePreview');
+    const invoiceNumber = document.getElementById('invoiceNumber').value.replace(/\s/g, '-');
+    
+    const opt = {
+      margin: 10,
+      filename: `GHOHARY-Invoice-${invoiceNumber}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).save();
+  }
+</script>
+
+</body>
+</html>
